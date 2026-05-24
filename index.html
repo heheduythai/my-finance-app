@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Management Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1 class="app-title">FINANCIAL MANAGEMENT DASHBOARD</h1>
+            <nav class="navbar">
+                <button class="nav-btn active" data-target="tab-overview">Overview</button>
+                <button class="nav-btn" data-target="tab-inflow">Cash Inflow</button>
+                <button class="nav-btn" data-target="tab-outflow">Cash Outflow</button>
+                <button class="nav-btn" data-target="tab-allocation">Allocation</button>
+                <button class="nav-btn" data-target="tab-simulator">Simulator</button>
+                <button class="nav-btn" data-target="tab-setting">Settings</button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            
+            <section id="tab-overview" class="tab-pane active">
+                <div class="kpi-grid">
+                    <div class="card kpi-card kpi-blue clickable-kpi" data-target="tab-inflow" title="Click to view details">
+                        <span class="kpi-label">CASH INFLOWS</span>
+                        <h2 class="kpi-value" id="kpi-inflow">0 ₫</h2>
+                    </div>
+                    <div class="card kpi-card kpi-green clickable-kpi" data-target="tab-outflow" title="Click to view details">
+                        <span class="kpi-label">CASH OUTFLOWS</span>
+                        <h2 class="kpi-value" id="kpi-outflow">0 ₫</h2>
+                    </div>
+                    <div class="card kpi-card kpi-purple">
+                        <span class="kpi-label">NET CASH FLOWS</span>
+                        <h2 class="kpi-value" id="kpi-net">0 ₫</h2>
+                    </div>
+                    <div class="card kpi-card kpi-orange">
+                        <span class="kpi-label">PROFIT MARGIN</span>
+                        <h2 class="kpi-value" id="kpi-margin">0.0%</h2>
+                    </div>
+                </div>
+
+                <div class="dashboard-layout">
+                    <div class="left-column">
+                        <div class="card">
+                            <h3 class="card-title">DATA INPUT</h3>
+                            <form id="transaction-form" class="input-form">
+                                <div class="form-group">
+                                    <select id="trans-type" required>
+                                        <option value="income">Income</option>
+                                        <option value="expense">Expense</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="trans-name" placeholder="Transaction Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="number" id="trans-amount" placeholder="Amount (₫)" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="date" id="trans-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <select id="trans-category" required></select>
+                                </div>
+                                <button type="submit" class="btn-primary w-100">Add Record</button>
+                            </form>
+
+                            <div class="bulk-import-section">
+                                <h4 class="section-subtitle">BULK IMPORT & DATA CONTROL</h4>
+                                <input type="file" id="excel-upload" accept=".xlsx, .xls" class="hidden-input">
+                                <div style="display: flex; gap: 0.5rem; align-items: stretch;">
+                                    <label for="excel-upload" class="btn-outline text-center" style="flex: 1; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; justify-content: center; margin: 0;">
+                                        Upload Excel
+                                    </label>
+                                    <button type="button" onclick="clearAllData()" class="btn-outline text-center" style="flex: 1; color: #EA4335; border-color: #EA4335; cursor: pointer; font-family: inherit; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; justify-content: center; margin: 0;">
+                                        Clear Data
+                                    </button>
+                                </div>
+                                <small id="upload-status" class="status-text"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="right-column">
+                        <div class="card">
+                            <div class="chart-header">
+                                <h3 class="card-title">REVENUE & PROFIT TRENDS</h3>
+                                <div class="filter-group">
+                                    <select id="overview-year" class="chart-filter">
+                                        <option value="all">All Years</option>
+                                        <option value="2026">2026</option>
+                                        <option value="2025">2025</option>
+                                    </select>
+                                    <select id="overview-month" class="chart-filter">
+                                        <option value="all">All Months</option>
+                                        <option value="0">January</option>
+                                        <option value="1">February</option>
+                                        <option value="2">March</option>
+                                        <option value="3">April</option>
+                                        <option value="4">May</option>
+                                        <option value="5">June</option>
+                                        <option value="6">July</option>
+                                        <option value="7">August</option>
+                                        <option value="8">September</option>
+                                        <option value="9">October</option>
+                                        <option value="10">November</option>
+                                        <option value="11">December</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="position: relative; width: 100%; height: 320px;">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="breakdown-grid">
+                            <div class="card">
+                                <h3 class="card-title text-center">CASH INFLOW BREAKDOWN</h3>
+                                <div class="chart-container" style="position: relative; width: 100%; height: 240px;">
+                                    <canvas id="inflowChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3 class="card-title text-center">CASH OUTFLOW BREAKDOWN</h3>
+                                <div class="chart-container" style="position: relative; width: 100%; height: 240px;">
+                                    <canvas id="outflowChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-inflow" class="tab-pane">
+                <div class="card">
+                    <div class="chart-header">
+                        <h2 class="card-title">CASH INFLOW DETAILS (DRILL-DOWN)</h2>
+                        <button class="btn-outline" onclick="refreshTables()">🔄 Refresh Data</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Period / Transaction Name</th>
+                                    <th>Category</th>
+                                    <th>Amount (₫)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-inflow"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-outflow" class="tab-pane">
+                <div class="card">
+                    <div class="chart-header">
+                        <h2 class="card-title">CASH OUTFLOW DETAILS (DRILL-DOWN)</h2>
+                        <button class="btn-outline" onclick="refreshTables()">🔄 Refresh Data</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Period / Transaction Name</th>
+                                    <th>Category</th>
+                                    <th>Amount (₫)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-outflow"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-allocation" class="tab-pane">
+                <div class="allocation-grid">
+                    <div class="card h-100">
+                        <div class="chart-header">
+                            <h3 class="card-title">ACTUAL VS BENCHMARK (%)</h3>
+                            <button class="btn-outline" onclick="renderAllocationTab()" style="padding: 0.4rem 1rem;">🔄 Sync</button>
+                        </div>
+                        <div class="chart-container" style="position: relative; width: 100%; height: 300px;">
+                            <canvas id="allocationCompareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card h-100">
+                        <h3 class="card-title">PORTFOLIO DETAILS</h3>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset Type</th>
+                                        <th>Current Balance</th>
+                                        <th>Actual %</th>
+                                        <th>Target %</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-actual-allocation"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-simulator" class="tab-pane">
+                <div class="dashboard-layout" style="grid-template-columns: 1fr 1fr; margin-bottom: 1.5rem;">
+                    
+                    <div class="card" style="margin-bottom: 0;">
+                        <h3 class="card-title">CURRENT ASSETS & RATES</h3>
+                        <p class="section-subtitle">Values adjust as you buy. Tweak expected annual rates (%) here.</p>
+                        <div id="sim-current-list" class="mt-2"></div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 class="card-title mb-0">INVESTMENT ACTION</h3>
+                            <span id="sim-avail-cash" class="status-badge status-ok" style="font-size: 0.85rem;"></span>
+                        </div>
+                        <p class="section-subtitle">Buy by Quantity. (Savings unit is 1 ₫).</p>
+                        <div id="sim-buy-list" class="mt-2"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="chart-header">
+                        <h3 class="card-title">SIMULATED PURCHASE LOG</h3>
+                        <button class="btn-outline" onclick="resetSimulation()" style="padding: 0.4rem 1rem; color: #EA4335; border-color: #EA4335;">Reset Simulation</button>
+                    </div>
+                    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Unit Price (₫)</th>
+                                    <th>Quantity Bought</th>
+                                    <th class="text-blue">Total Value (₫)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sim-log-tbody">
+                                <tr><td colspan="4" class="text-center text-muted">No simulated purchases yet. Buy assets above.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="chart-header">
+                        <h3 class="card-title">PROJECTION SUMMARY</h3>
+                        <div class="sim-filters" id="sim-btn-group">
+                            <button class="sim-filter-btn active" data-asset="Stocks">Stocks</button>
+                            <button class="sim-filter-btn" data-asset="Savings">Savings</button>
+                            <button class="sim-filter-btn" data-asset="Gold">Gold</button>
+                            <button class="sim-filter-btn" data-asset="USD">USD</button>
+                            <button class="sim-filter-btn" data-asset="Total">Total</button>
+                        </div>
+                    </div>
+                    <div class="sim-summary-grid" id="sim-summary-container"></div>
+                </div>
+            </section>
+
+            <section id="tab-setting" class="tab-pane">
+                <div class="card" style="max-width: 900px; margin: 0 auto;">
+                    <h2 class="card-title" style="font-size: 1.2rem; border-bottom: 2px solid var(--border-color); padding-bottom: 1rem; color: var(--kpi-blue);">PORTFOLIO SETTINGS</h2>
+                    <p class="section-subtitle" style="margin-bottom: 1.5rem;">Manage Tickers, Prices, and Quantities. (Annual Rates are now tweaked directly in the Simulator tab).</p>
+                    
+                    <form id="settings-form" class="input-form">
+                        
+                        <h3 class="section-subtitle" style="font-weight:800; color:var(--text-dark); margin-top: 1.5rem;">STOCKS (5 TICKERS)</h3>
+                        <div class="form-group-row" style="font-weight: 700; color: var(--text-muted); font-size: 0.85rem; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                            <div style="width: 33%">Ticker</div>
+                            <div style="width: 33%">Price/1 Share (₫)</div>
+                            <div style="width: 33%">Quantity</div>
+                        </div>
+                        
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.75rem;">
+                            <input type="text" id="set-stock-name-1" style="width: 33%; font-weight: 700; text-transform: uppercase;">
+                            <input type="number" id="set-stock-price-1" min="0" style="width: 33%;">
+                            <input type="number" id="set-stock-qty-1" min="0" style="width: 33%;">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem;">
+                            <input type="text" id="set-stock-name-2" style="width: 33%; font-weight: 700; text-transform: uppercase;">
+                            <input type="number" id="set-stock-price-2" min="0" style="width: 33%;">
+                            <input type="number" id="set-stock-qty-2" min="0" style="width: 33%;">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem;">
+                            <input type="text" id="set-stock-name-3" style="width: 33%; font-weight: 700; text-transform: uppercase;">
+                            <input type="number" id="set-stock-price-3" min="0" style="width: 33%;">
+                            <input type="number" id="set-stock-qty-3" min="0" style="width: 33%;">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem;">
+                            <input type="text" id="set-stock-name-4" style="width: 33%; font-weight: 700; text-transform: uppercase;">
+                            <input type="number" id="set-stock-price-4" min="0" style="width: 33%;">
+                            <input type="number" id="set-stock-qty-4" min="0" style="width: 33%;">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem;">
+                            <input type="text" id="set-stock-name-5" style="width: 33%; font-weight: 700; text-transform: uppercase;">
+                            <input type="number" id="set-stock-price-5" min="0" style="width: 33%;">
+                            <input type="number" id="set-stock-qty-5" min="0" style="width: 33%;">
+                        </div>
+
+                        <h3 class="section-subtitle" style="font-weight:800; color:var(--text-dark); margin-top: 2.5rem;">OTHER ASSETS</h3>
+                        <div class="form-group-row" style="font-weight: 700; color: var(--text-muted); font-size: 0.85rem; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.5rem;">
+                            <div style="width: 30%">Asset Type</div>
+                            <div style="width: 70%">Total Value (₫) / Price & Qty</div>
+                        </div>
+
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.75rem; align-items: center;">
+                            <div style="width: 30%; font-weight: 700; color: var(--text-dark);">Cash</div>
+                            <input type="number" id="set-val-cash" min="0" style="width: 70%;" placeholder="Total Value (₫)">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem; align-items: center;">
+                            <div style="width: 30%; font-weight: 700; color: var(--text-dark);">Savings</div>
+                            <input type="number" id="set-val-savings" min="0" style="width: 70%;" placeholder="Total Value (₫)">
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem; align-items: center;">
+                            <div style="width: 30%; font-weight: 700; color: var(--text-dark);">USD</div>
+                            <div style="width: 70%; display: flex; gap: 0.5rem;">
+                                <input type="number" id="set-price-usd" min="0" style="flex: 1;" placeholder="Price/1 USD">
+                                <input type="number" id="set-qty-usd" min="0" style="flex: 1;" placeholder="Quantity">
+                            </div>
+                        </div>
+                        <div class="form-group-row" style="gap: 1rem; margin-top: 0.5rem; align-items: center;">
+                            <div style="width: 30%; font-weight: 700; color: var(--text-dark);">Gold</div>
+                            <div style="width: 70%; display: flex; gap: 0.5rem;">
+                                <input type="number" id="set-price-gold" min="0" style="flex: 1;" placeholder="Price/1 Gram">
+                                <input type="number" id="set-qty-gold" min="0" style="flex: 1;" placeholder="Qty (Grams)">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary w-100" style="margin-top: 2rem; font-size: 1.1rem; padding: 1rem;">💾 SAVE SETTINGS & SYNC APP</button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
